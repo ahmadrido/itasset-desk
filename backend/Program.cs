@@ -58,7 +58,9 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
+        // Matikan default claim mapping agar claim "role" tetap terbaca sesuai TokenService (cegah error 403 pada role Admin)
         o.MapInboundClaims = false;
+
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

@@ -1,0 +1,236 @@
+### IT Asset & Maintenance Desk — contoh request
+### Gunakan ekstensi "REST Client" (VS Code) atau HTTP Client bawaan Rider / Visual Studio.
+### Jalankan request dari atas ke bawah; token disimpan otomatis dari response login.
+
+@baseUrl = http://localhost:5080
+
+# ============ AUTH — HAPPY PATH ============
+
+### Login Admin
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@itdesk.local", "password": "Admin123!" }
+
+###
+@adminToken = {{loginAdmin.response.body.$.token}}
+
+### Login Staff
+# @name loginStaff
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "staff@itdesk.local", "password": "Staff123!" }
+
+###
+@staffToken = {{loginStaff.response.body.$.token}}
+
+### Register user baru (selalu menjadi Staff)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "fullName": "Sari Wulandari", "email": "sari@itdesk.local", "password": "Rahasia123" }
+
+# ============ AUTH — NEGATIVE PATH ============
+
+### Password salah -> 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@itdesk.local", "password": "salah-total" }
+
+### Field kosong -> 400
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "", "password": "" }
+
+### Email sudah terdaftar -> 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "fullName": "Duplikat", "email": "staff@itdesk.local", "password": "Rahasia123" }
+
+# ============ ASET — HAPPY PATH ============
+
+### List semua aset (Staff boleh)
+GET {{baseUrl}}/api/assets
+Authorization: Bearer {{staffToken}}
+
+### Filter: kategori Printer
+GET {{baseUrl}}/api/assets?category=Printer
+Authorization: Bearer {{staffToken}}
+
+### Filter: status UnderMaintenance + pencarian
+GET {{baseUrl}}/api/assets?status=UnderMaintenance&search=hp
+Authorization: Bearer {{staffToken}}
+
+### Detail aset
+GET {{baseUrl}}/api/assets/1
+Authorization: Bearer {{staffToken}}
+
+### Create aset (Admin)
+# @name createAsset
+POST {{baseUrl}}/api/assets
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "LPT-010",
+  "name": "ThinkPad T14",
+  "category": "Laptop",
+  "brand": "Lenovo",
+  "location": "Divisi Marketing",
+  "status": "Available",
+  "condition": "Good",
+  "assignedTo": null,
+  "purchaseDate": "2025-01-20",
+  "notes": "Unit cadangan"
+}
+
+###
+@newAssetId = {{createAsset.response.body.$.id}}
+
+### Update aset (Admin)
+PUT {{baseUrl}}/api/assets/{{newAssetId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "LPT-010",
+  "name": "ThinkPad T14",
+  "category": "Laptop",
+  "brand": "Lenovo",
+  "location": "Divisi Marketing",
+  "status": "InUse",
+  "condition": "Good",
+  "assignedTo": "Sari Wulandari",
+  "purchaseDate": "2025-01-20",
+  "notes": "Ditugaskan ke Sari"
+}
+
+### Delete aset (Admin) -> 204
+DELETE {{baseUrl}}/api/assets/{{newAssetId}}
+Authorization: Bearer {{adminToken}}
+
+# ============ ASET — NEGATIVE PATH ============
+
+### Tanpa token -> 401
+GET {{baseUrl}}/api/assets
+
+### Staff membuat aset -> 403
+POST {{baseUrl}}/api/assets
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "code": "LPT-099", "name": "Test", "category": "Laptop", "location": "X", "status": "Available", "condition": "Good" }
+
+### Kode aset duplikat -> 400
+POST {{baseUrl}}/api/assets
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "code": "LPT-001", "name": "Duplikat", "category": "Laptop", "location": "X", "status": "Available", "condition": "Good" }
+
+### Field wajib kosong -> 400
+POST {{baseUrl}}/api/assets
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "code": "", "name": "", "location": "" }
+
+### Enum tidak valid -> 400
+POST {{baseUrl}}/api/assets
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "code": "XYZ-001", "name": "Test", "category": "Mesin Waktu", "location": "X", "status": "Available", "condition": "Good" }
+
+### Aset tidak ada -> 404
+GET {{baseUrl}}/api/assets/9999
+Authorization: Bearer {{adminToken}}
+
+### Staff menghapus aset -> 403
+DELETE {{baseUrl}}/api/assets/1
+Authorization: Bearer {{staffToken}}
+
+# ============ TIKET — HAPPY PATH ============
+
+### List tiket (Admin: semua, Staff: milik sendiri)
+GET {{baseUrl}}/api/tickets
+Authorization: Bearer {{adminToken}}
+
+###
+GET {{baseUrl}}/api/tickets
+Authorization: Bearer {{staffToken}}
+
+### Staff melaporkan kerusakan
+# @name createTicket
+POST {{baseUrl}}/api/tickets
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{
+  "assetId": 8,
+  "title": "Monitor tidak ada sinyal",
+  "description": "Layar menampilkan 'No Signal' padahal kabel HDMI sudah dicabut dan dipasang ulang.",
+  "priority": "Medium"
+}
+
+###
+@ticketId = {{createTicket.response.body.$.id}}
+
+### Admin ubah status -> InProgress (aset otomatis UnderMaintenance)
+PUT {{baseUrl}}/api/tickets/{{ticketId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "InProgress" }
+
+### Admin ubah status -> Resolved (aset kembali Available)
+PUT {{baseUrl}}/api/tickets/{{ticketId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "Resolved" }
+
+# ============ TIKET — NEGATIVE PATH ============
+
+### Tanpa token -> 401
+GET {{baseUrl}}/api/tickets
+
+### Staff mengubah status tiket -> 403
+PUT {{baseUrl}}/api/tickets/1/status
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "status": "Resolved" }
+
+### Status tidak valid -> 400
+PUT {{baseUrl}}/api/tickets/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "Selesai" }
+
+### Tiket tidak ada -> 404
+PUT {{baseUrl}}/api/tickets/9999/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "Resolved" }
+
+### Judul & deskripsi kosong, aset tidak dipilih -> 400
+POST {{baseUrl}}/api/tickets
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "assetId": 0, "title": "", "description": "", "priority": "High" }
+
+### Aset tidak ada -> 400
+POST {{baseUrl}}/api/tickets
+Authorization: Bearer {{staffToken}}
+Content-Type: application/json
+
+{ "assetId": 9999, "title": "Tes", "description": "Tes", "priority": "Low" }

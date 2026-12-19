@@ -4,9 +4,16 @@ import { AlertTriangle, Boxes, CircleDot, Wrench } from 'lucide-react';
 import { assetService } from '../services/assets';
 import { ticketService } from '../services/tickets';
 import { toApiError } from '../services/api';
-import { ASSET_STATUSES, LABELS, type Asset, type Ticket } from '../types';
+import { ASSET_STATUSES, LABELS, type Asset, type AssetStatus, type Ticket } from '../types';
 import { ErrorState, PriorityBadge, TableSkeleton, TicketStatusBadge, fmtDate, ticketCode } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+
+const STATUS_BAR: Record<AssetStatus, string> = {
+  Available: 'bg-emerald-500 group-hover:bg-emerald-400',
+  InUse: 'bg-sky-500 group-hover:bg-sky-400',
+  UnderMaintenance: 'bg-amber-500 group-hover:bg-amber-400',
+  Retired: 'bg-slate-400 group-hover:bg-slate-500',
+};
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -60,12 +67,22 @@ export default function DashboardPage() {
               const n = assets.filter((a) => a.status === s).length;
               const pct = assets.length ? (n / assets.length) * 100 : 0;
               return (
-                <li key={s}>
+                <li key={s} className="group">
                   <div className="mb-1 flex justify-between text-xs">
                     <span className="text-slate-600">{LABELS.assetStatus[s]}</span>
                     <span className="font-medium tabular-nums">{n}</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-slate-900" style={{ width: `${pct}%` }} /></div>
+                  <div
+                    className="h-1.5 overflow-hidden rounded-full bg-slate-100 transition-all duration-200 group-hover:h-2.5 group-hover:bg-slate-200"
+                    role="meter"
+                    aria-label={LABELS.assetStatus[s]}
+                    aria-valuenow={n}
+                    aria-valuemin={0}
+                    aria-valuemax={assets.length}
+                    title={`${LABELS.assetStatus[s]}: ${n} (${Math.round(pct)}%)`}
+                  >
+                    <div className={`h-full rounded-full transition-colors duration-200 ${STATUS_BAR[s]}`} style={{ width: `${pct}%` }} />
+                  </div>
                 </li>
               );
             })}

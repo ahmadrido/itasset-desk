@@ -1,6 +1,6 @@
 # IT Asset & Maintenance Desk
 
-**Tugas 5 — Presentasi Milestone Integrasi Full-Stack** · IF133 Pemrograman .NET · Institut Teknologi Tangerang Selatan (ITTS)
+**Tugas 5 - Presentasi Milestone Integrasi Full-Stack** · IF133 Pemrograman .NET · Institut Teknologi Tangerang Selatan (ITTS)
 
 ## 1. Project Overview
 
@@ -19,7 +19,7 @@ Di banyak kantor/instansi, perangkat IT (laptop, router, printer, monitor, serve
 
 | Anggota | Tanggung Jawab | Bukti Commit/PR | Bagian Demo |
 |---|---|---|---|
-| **Ahmad Rido Kamaludin** | Backend ASP.NET Core Web API, Database/EF Core, Auth/JWT, Integrasi & Testing API | _link commit/PR_ | Swagger, `api.http`, negative path (400/401/403), seeding |
+| **Ahmad Rido Kamaludin** | Backend ASP.NET Core Web API, Database/EF Core, Auth/JWT, Integrasi & Testing API | [https://github.com/ahmadrido/itasset-desk/pull/new/feat/backend-jwt-fix](https://github.com/ahmadrido/itasset-desk/pull/new/feat/backend-jwt-fix) | Swagger, `api.http`, negative path (400/401/403), seeding |
 | **Haidir Arrayscah Saputra** | Frontend React/TypeScript, UI/UX, Routing/Protected Route, Integrasi Service API & Dokumentasi | _link commit/PR_ | Login, Dashboard, CRUD aset di UI, laporan & update tiket |
 
 ## 3. Architecture
@@ -135,22 +135,22 @@ Nilai enum (string): kategori `Laptop|Router|Printer|Monitor|Server|Other`; stat
 
 | # | Skenario | Jenis | Hasil yang diharapkan | Status |
 |---|---|---|---|---|
-| 1 | Login Admin / Staff dengan kredensial benar | Happy | 200 + token; masuk dashboard | ☐ |
-| 2 | Register user baru | Happy | 201, role Staff | ☐ |
-| 3 | Admin tambah aset | Happy | 201; muncul di tabel | ☐ |
-| 4 | Admin ubah & hapus aset | Happy | 200 / 204 | ☐ |
-| 5 | Filter aset (kategori/status/cari) | Happy | Daftar menyempit | ☐ |
-| 6 | Staff lapor tiket pada aset | Happy | 201; tiket berstatus Open | ☐ |
-| 7 | Admin ubah status tiket → In Progress → Resolved | Happy | 200; status aset ikut berubah | ☐ |
-| 8 | Login password salah | Negative | 401 + pesan di form | ☐ |
-| 9 | Buka `/assets` tanpa login | Negative | Redirect ke `/login` | ☐ |
-| 10 | Request API tanpa token | Negative | 401 (JSON) | ☐ |
-| 11 | Staff `POST/PUT/DELETE /api/assets` | Negative | 403 | ☐ |
-| 12 | Staff `PUT /api/tickets/{id}/status` | Negative | 403 | ☐ |
-| 13 | Buat aset dengan field kosong | Negative | 400; error inline di bawah input | ☐ |
-| 14 | Buat aset dengan kode duplikat | Negative | 400; "Kode aset sudah digunakan." | ☐ |
-| 15 | Token kedaluwarsa/dihapus saat sesi berjalan | Negative | 401 → logout otomatis + toast | ☐ |
-| 16 | Backend dimatikan | Negative | Pesan "Tidak dapat terhubung ke server" | ☐ |
+| 1 | Login Admin / Staff dengan kredensial benar | Happy | 200 + token; masuk dashboard | v |
+| 2 | Register user baru | Happy | 201, role Staff | v |
+| 3 | Admin tambah aset | Happy | 201; muncul di tabel | v |
+| 4 | Admin ubah & hapus aset | Happy | 200 / 204 | v |
+| 5 | Filter aset (kategori/status/cari) | Happy | Daftar menyempit | v |
+| 6 | Staff lapor tiket pada aset | Happy | 201; tiket berstatus Open | v |
+| 7 | Admin ubah status tiket → In Progress → Resolved | Happy | 200; status aset ikut berubah | v |
+| 8 | Login password salah | Negative | 401 + pesan di form | v |
+| 9 | Buka `/assets` tanpa login | Negative | Redirect ke `/login` | v |
+| 10 | Request API tanpa token | Negative | 401 (JSON) | v |
+| 11 | Staff `POST/PUT/DELETE /api/assets` | Negative | 403 | v |
+| 12 | Staff `PUT /api/tickets/{id}/status` | Negative | 403 | v |
+| 13 | Buat aset dengan field kosong | Negative | 400; error inline di bawah input | v |
+| 14 | Buat aset dengan kode duplikat | Negative | 400; "Kode aset sudah digunakan." | v |
+| 15 | Token kedaluwarsa/dihapus saat sesi berjalan | Negative | 401 → logout otomatis + toast | v |
+| 16 | Backend dimatikan | Negative | Pesan "Tidak dapat terhubung ke server" | v |
 
 ## 8. Known Issues & Next Milestone (Menuju UAS)
 
@@ -163,6 +163,6 @@ Nilai enum (string): kategori `Laptop|Router|Printer|Monitor|Server|Other`; stat
 - Admin belum bisa mengubah role pengguna lain.
 
 **3 prioritas menuju UAS**
-1. **Riwayat audit log aset** — catat siapa mengubah apa & kapan; ganti cascade delete dengan soft delete.
+1. **Riwayat audit log aset** - catat siapa mengubah apa & kapan; ganti cascade delete dengan soft delete.
 2. **Upload foto kerusakan** pada tiket (validasi tipe/ukuran, penyimpanan file).
 3. **Export laporan CSV/PDF** (aset & tiket) serta EF Core Migrations + pagination.
